@@ -1,0 +1,40 @@
+<f:variable name="event" value="{item.event}" />
+
+<div class="panelsmall <f:if condition='!{event.disableDetail}'>panelsmall--clickable</f:if>">
+    <div class="panelsmall__inner">
+        <div class="row">
+            <div class="small-2 medium-1 columns enumber text-center">
+                {item.plainNumber}
+            </div>
+
+            <div class="small-10 medium-11 column">
+                <div class="row">
+                    <div class="small-12 column emeta">
+                        <f:format.date format="d.m.Y, H:i">{event.start}</f:format.date>
+                        <f:if condition="{event.end}">
+                            -
+                            <f:format.date format="H:i">{event.end}</f:format.date> Uhr
+                        </f:if>
+                    </div>
+
+                    <div class="small-12 column etitle">
+                        <b>{event.title}</b>
+                        <f:if condition="{event.location}">
+                            – <em>{event.location}</em>
+                        </f:if>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <f:if condition="!{event.disableDetail}">
+        <f:link.action
+            action="show" pluginName="Eventlist"
+            arguments="{event: event, station: activeStationUid}"
+            pageUid="{detailPageUid}"
+            class="panelsmall__overlaylink">
+            Zum Einsatz {event.title}
+        </f:link.action>
+    </f:if>
+</div>

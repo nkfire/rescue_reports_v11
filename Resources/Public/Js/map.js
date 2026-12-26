@@ -1,35 +1,22 @@
 (function () {
     'use strict';
 
-    /**
-     * Initialisiert die Detailansichts-Karte (einzelner Marker).
-     * Erwartet ein <div id="rr-event-map" data-lat="..." data-lon="..." data-title="...">.
-     */
-    function initDetailMap() {
-        var el = document.getElementById('rr-event-map');
-        if (!el) return;
+    function initDetailMap(el) {
 
         var lat = parseFloat(el.getAttribute('data-lat'));
         var lon = parseFloat(el.getAttribute('data-lon'));
         var title = el.getAttribute('data-title') || '';
-        if (!lat || !lon) return;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
         var map = L.map(el).setView([lat, lon], 14);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende',
             maxZoom: 19
         }).addTo(map);
-        L.marker([lat, lon]).addTo(map).bindPopup(title).openPopup();
+        L.marker([lat, lon]).addTo(map).bindPopup(Object.assign(document.createElement("span"), {textContent: title})).openPopup();
     }
 
-    /**
-     * Initialisiert die Listenansichts-Karte (mehrere Marker).
-     * Erwartet ein <div id="rr-list-map" data-zoom="..."> mit kind-<span class="rr-map-event"
-     * data-lat="..." data-lon="..." data-title="..." data-url="...">.
-     */
-    function initListMap() {
-        var el = document.getElementById('rr-list-map');
-        if (!el) return;
+    function initListMap(el) {
 
         var zoom = parseInt(el.getAttribute('data-zoom') || '11', 10);
 
@@ -47,11 +34,17 @@
             var lon = parseFloat(span.getAttribute('data-lon'));
             var t   = span.getAttribute('data-title') || '';
             var url = span.getAttribute('data-url') || '';
-            if (!lat || !lon) return;
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
-            var popup = '<strong>' + t + '</strong>';
+            var popup = document.createElement('div');
+            var heading = document.createElement('strong');
+            heading.textContent = t;
+            popup.append(heading);
             if (url) {
-                popup += '<br><a href="' + url + '">Details ansehen</a>';
+                var link = document.createElement('a');
+                link.href = url;
+                link.textContent = 'Details ansehen';
+                popup.append(document.createElement('br'), link);
             }
 
             var marker = L.marker([lat, lon]).bindPopup(popup);
@@ -69,7 +62,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         if (typeof L === 'undefined') return;
-        initDetailMap();
-        initListMap();
+        document.querySelectorAll('[data-rr-detail-map]').forEach(initDetailMap);
+        document.querySelectorAll('[data-rr-list-map]').forEach(initListMap);
     });
 })();

@@ -1,0 +1,37 @@
+<f:variable name="event" value="{item.event}" />
+
+<li class="panelsmall <f:if condition='!{event.disableDetail}'>panelsmall--clickable</f:if>" style="padding:12px 10px; border-bottom:1px solid #e5e9f2; position:relative;">
+    <div class="row g-2 align-items-center">
+        <div class="col-auto enumber" style="font-weight:600; opacity: 0.8; color:#5b8fd9; min-width:60px;">
+            {item.plainNumber}
+        </div>
+        <div class="col">
+            <div style="font-size:1.1rem; font-weight:700; color:#111; line-height:1.2;">
+                {event.title}
+                <f:if condition="{event.location}">
+                    <span style="font-style:italic; font-weight:500; color:#444;">
+                        – {event.location}
+                    </span>
+                </f:if>
+            </div>
+            <div style="font-size:0.85rem; color:#6c757d;">
+                <f:format.date format="d.m.Y">{event.start}</f:format.date>
+                ·
+                <f:format.date format="H:i">{event.start}</f:format.date>
+                <f:if condition="{event.end}">
+                    – <f:format.date format="H:i">{event.end}</f:format.date>
+                </f:if>
+                Uhr
+            </div>
+            <f:if condition="!{event.disableDetail}">
+                <f:link.action
+                    action="show" pluginName="Eventlist"
+                    arguments="{event: event, station: activeStationUid}"
+                    pageUid="{detailPageUid}"
+                    class="stretched-link">
+                    <span class="visually-hidden">Zum Einsatz {event.title}</span>
+                </f:link.action>
+            </f:if>
+        </div>
+    </div>
+</li>

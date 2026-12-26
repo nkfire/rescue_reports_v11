@@ -1,6 +1,7 @@
 <f:layout name="Default" />
 
 <f:section name="main">
+<div class="rr-extension">
 
     <f:switch expression="{templateVariant}">
 
@@ -42,13 +43,14 @@
                         <label class="form-label fw-semibold">Ortsfeuerwehr auswählen</label>
                         <f:form action="list" method="post">
                             <f:form.hidden name="year" value="{selectedYear}" />
+                            <f:form.hidden name="searchWord" value="{searchWord}" />
                             <f:form.hidden name="dateFrom" value="{dateFromStr}" />
                             <f:form.hidden name="dateTo" value="{dateToStr}" />
                             <div class="row g-2 align-items-stretch">
                                 <div class="col-12 col-md-6 col-lg-4">
                                     <f:form.select
                                         name="station"
-                                        options="{stations}"
+                                        options="{stations}" prependOptionLabel="Alle Ortsfeuerwehren" prependOptionValue="0"
                                         optionLabelField="name"
                                         optionValueField="uid"
                                         value="{activeStationUid}"
@@ -65,8 +67,7 @@
                         <label class="form-label fw-semibold">Jahr</label>
                         <f:form action="list" method="post">
                             <f:form.hidden name="station" value="{activeStationUid}" />
-                            <f:form.hidden name="dateFrom" value="{dateFromStr}" />
-                            <f:form.hidden name="dateTo" value="{dateToStr}" />
+                            <f:form.hidden name="searchWord" value="{searchWord}" />
                             <div class="row g-2 align-items-stretch">
                                 <div class="col-12 col-md-6 col-lg-4">
                                     <f:form.select
@@ -93,7 +94,7 @@
 
                 <f:if condition="{showMapView}">
                     <f:if condition="{mapPosition} == 'above'">
-                        <f:render partial="Map/EventList" arguments="{events: events, settings: settings}" />
+                        <f:render partial="Map/EventList" arguments="{events: events, settings: settings, detailPageUid: detailPageUid}" />
                     </f:if>
                 </f:if>
 
@@ -131,6 +132,7 @@
                             <h3 class="fs-6 fw-semibold text-muted mb-3">Einsätze suchen und filtern</h3>
                             <f:form action="list" method="post">
                                 <f:form.hidden name="year" value="{selectedYear}" />
+                                <f:form.hidden name="station" value="{activeStationUid}" />
                                 <!-- Zeile 1: optionale Datumsfilter; Jahresauswahl steht separat darüber -->
                                 <div class="row g-2 align-items-end mb-3">
                                     <f:if condition="{enableDateFilter}">
@@ -233,7 +235,7 @@
 
             <f:if condition="{showMapView}">
                 <f:if condition="{mapPosition} == 'above'">
-                    <f:render partial="Map/EventList" arguments="{events: events, settings: settings}" />
+                    <f:render partial="Map/EventList" arguments="{events: events, settings: settings, detailPageUid: detailPageUid}" />
                 </f:if>
             </f:if>
 
@@ -257,11 +259,12 @@
                     <div class="small-12 columns">
                         <f:form action="list" method="post">
                             <f:form.hidden name="year" value="{selectedYear}" />
+                            <f:form.hidden name="searchWord" value="{searchWord}" />
                             <f:form.hidden name="dateFrom" value="{dateFromStr}" />
                             <f:form.hidden name="dateTo" value="{dateToStr}" />
                             <f:form.select
                                 name="station"
-                                options="{stations}"
+                                options="{stations}" prependOptionLabel="Alle Ortsfeuerwehren" prependOptionValue="0"
                                 optionLabelField="name"
                                 optionValueField="uid"
                                 value="{activeStationUid}"
@@ -276,8 +279,7 @@
                     <div class="small-12 columns">
                         <f:form action="list" method="post">
                             <f:form.hidden name="station" value="{activeStationUid}" />
-                            <f:form.hidden name="dateFrom" value="{dateFromStr}" />
-                            <f:form.hidden name="dateTo" value="{dateToStr}" />
+                            <f:form.hidden name="searchWord" value="{searchWord}" />
                             <f:form.select
                                 name="year"
                                 value="{selectedYear}"
@@ -297,6 +299,7 @@
                     <div class="small-12 columns">
                         <f:form action="list" method="post">
                             <f:form.hidden name="year" value="{selectedYear}" />
+                            <f:form.hidden name="station" value="{activeStationUid}" />
                             <div class="row collapse">
 
                                 <f:if condition="{enableDateFilter}">
@@ -362,10 +365,11 @@
 
     <f:if condition="{showMapView}">
         <f:if condition="{mapPosition} != 'above'">
-            <f:render partial="Map/EventList" arguments="{events: events, settings: settings}" />
+            <f:render partial="Map/EventList" arguments="{events: events, settings: settings, detailPageUid: detailPageUid}" />
         </f:if>
     </f:if>
 
+</div>
 </f:section>
 
 <!-- =========================================================
@@ -397,46 +401,7 @@
                         </f:if>
                     </f:if>
                     <f:for each="{yearGroup.events}" as="item">
-                        <f:variable name="event" value="{item.event}" />
-
-                        <div class="panelsmall <f:if condition='!{event.disableDetail}'>panelsmall--clickable</f:if>">
-                            <div class="panelsmall__inner">
-                                <div class="row">
-                                    <div class="small-2 medium-1 columns enumber text-center">
-                                        {item.plainNumber}
-                                    </div>
-
-                                    <div class="small-10 medium-11 column">
-                                        <div class="row">
-                                            <div class="small-12 column emeta">
-                                                <f:format.date format="d.m.Y, H:i">{event.start}</f:format.date>
-                                                <f:if condition="{event.end}">
-                                                    -
-                                                    <f:format.date format="H:i">{event.end}</f:format.date> Uhr
-                                                </f:if>
-                                            </div>
-
-                                            <div class="small-12 column etitle">
-                                                <b>{event.title}</b>
-                                                <f:if condition="{event.location}">
-                                                    – <em>{event.location}</em>
-                                                </f:if>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <f:if condition="!{event.disableDetail}">
-                                <f:link.action
-                                    action="show"
-                                    arguments="{event: event, station: activeStationUid}"
-                                    pageUid="{detailPageUid}"
-                                    class="panelsmall__overlaylink">
-                                    Zum Einsatz {event.title}
-                                </f:link.action>
-                            </f:if>
-                        </div>
+                        <f:render partial="Event/RowBootstrap" arguments="{_all}" />
                     </f:for>
                     <f:if condition="{showStatistics} && {yearGroup.statistics}">
                         <f:if condition="{statisticsPosition} != 'above'">
@@ -447,46 +412,7 @@
                 </f:then>
                 <f:else>
                 <f:for each="{eventItems}" as="item">
-                    <f:variable name="event" value="{item.event}" />
-
-                    <div class="panelsmall <f:if condition='!{event.disableDetail}'>panelsmall--clickable</f:if>">
-                        <div class="panelsmall__inner">
-                            <div class="row">
-                                <div class="small-2 medium-1 columns enumber text-center">
-                                    {item.plainNumber}
-                                </div>
-
-                                <div class="small-10 medium-11 column">
-                                    <div class="row">
-                                        <div class="small-12 column emeta">
-                                            <f:format.date format="d.m.Y, H:i">{event.start}</f:format.date>
-                                            <f:if condition="{event.end}">
-                                                -
-                                                <f:format.date format="H:i">{event.end}</f:format.date> Uhr
-                                            </f:if>
-                                        </div>
-
-                                        <div class="small-12 column etitle">
-                                            <b>{event.title}</b>
-                                            <f:if condition="{event.location}">
-                                                – <em>{event.location}</em>
-                                            </f:if>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <f:if condition="!{event.disableDetail}">
-                            <f:link.action
-                                action="show"
-                                arguments="{event: event, station: activeStationUid}"
-                                pageUid="{detailPageUid}"
-                                class="panelsmall__overlaylink">
-                                Zum Einsatz {event.title}
-                            </f:link.action>
-                        </f:if>
-                    </div>
+                        <f:render partial="Event/RowBootstrap" arguments="{_all}" />
                 </f:for>
                 </f:else>
             </f:if>
@@ -517,7 +443,7 @@
                         <f:if condition="!{event.disableDetail}">
                             <f:then>
                                 <f:link.action
-                                    action="show"
+                                    action="show" pluginName="Eventlist"
                                     arguments="{event: event, station: activeStationUid}"
                                     pageUid="{detailPageUid}"
                                     class="einsaetze__link">
@@ -576,43 +502,7 @@
                     <ul class="list-group list-group-flush no-bullet event-list-newdesign"
                         style="margin:0; padding:0; list-style:none;">
                         <f:for each="{yearGroup.events}" as="item">
-                            <f:variable name="event" value="{item.event}" />
-
-                            <li class="panelsmall <f:if condition='!{event.disableDetail}'>panelsmall--clickable</f:if>" style="padding:12px 10px; border-bottom:1px solid #e5e9f2; position:relative;">
-                                <div class="row g-2 align-items-center">
-                                    <div class="col-auto enumber" style="font-weight:600; opacity: 0.8; color:#5b8fd9; min-width:60px;">
-                                        {item.plainNumber}
-                                    </div>
-                                    <div class="col">
-                                        <div style="font-size:1.1rem; font-weight:700; color:#111; line-height:1.2;">
-                                            {event.title}
-                                            <f:if condition="{event.location}">
-                                                <span style="font-style:italic; font-weight:500; color:#444;">
-                                                    – {event.location}
-                                                </span>
-                                            </f:if>
-                                        </div>
-                                        <div style="font-size:0.85rem; color:#6c757d;">
-                                            <f:format.date format="d.m.Y">{event.start}</f:format.date>
-                                            ·
-                                            <f:format.date format="H:i">{event.start}</f:format.date>
-                                            <f:if condition="{event.end}">
-                                                – <f:format.date format="H:i">{event.end}</f:format.date>
-                                            </f:if>
-                                            Uhr
-                                        </div>
-                                        <f:if condition="!{event.disableDetail}">
-                                            <f:link.action
-                                                action="show"
-                                                arguments="{event: event, station: activeStationUid}"
-                                                pageUid="{detailPageUid}"
-                                                class="stretched-link">
-                                                <span class="visually-hidden">Zum Einsatz {event.title}</span>
-                                            </f:link.action>
-                                        </f:if>
-                                    </div>
-                                </div>
-                            </li>
+                        <f:render partial="Event/RowFoundation" arguments="{_all}" />
                         </f:for>
                     </ul>
                     <f:if condition="{showStatistics} && {yearGroup.statistics}">
@@ -626,42 +516,7 @@
                 <ul class="list-group list-group-flush no-bullet event-list-newdesign"
                     style="margin:0; padding:0; list-style:none;">
                     <f:for each="{eventItems}" as="item">
-                        <f:variable name="event" value="{item.event}" />
-                        <li class="panelsmall <f:if condition='!{event.disableDetail}'>panelsmall--clickable</f:if>" style="padding:12px 10px; border-bottom:1px solid #e5e9f2; position:relative;">
-                            <div class="row g-2 align-items-center">
-                                <div class="col-auto enumber" style="font-weight:600; opacity: 0.8; color:#5b8fd9; min-width:60px;">
-                                    {item.plainNumber}
-                                </div>
-                                <div class="col">
-                                    <div style="font-size:1.1rem; font-weight:700; color:#111; line-height:1.2;">
-                                        {event.title}
-                                        <f:if condition="{event.location}">
-                                            <span style="font-style:italic; font-weight:500; color:#444;">
-                                                – {event.location}
-                                            </span>
-                                        </f:if>
-                                    </div>
-                                    <div style="font-size:0.85rem; color:#6c757d;">
-                                        <f:format.date format="d.m.Y">{event.start}</f:format.date>
-                                        ·
-                                        <f:format.date format="H:i">{event.start}</f:format.date>
-                                        <f:if condition="{event.end}">
-                                            – <f:format.date format="H:i">{event.end}</f:format.date>
-                                        </f:if>
-                                        Uhr
-                                    </div>
-                                    <f:if condition="!{event.disableDetail}">
-                                        <f:link.action
-                                            action="show"
-                                            arguments="{event: event, station: activeStationUid}"
-                                            pageUid="{detailPageUid}"
-                                            class="stretched-link">
-                                            <span class="visually-hidden">Zum Einsatz {event.title}</span>
-                                        </f:link.action>
-                                    </f:if>
-                                </div>
-                            </div>
-                        </li>
+                        <f:render partial="Event/RowFoundation" arguments="{_all}" />
                     </f:for>
                 </ul>
                 </f:else>
@@ -693,7 +548,7 @@
                         <f:if condition="!{event.disableDetail}">
                             <f:then>
                                 <f:link.action
-                                    action="show"
+                                    action="show" pluginName="Eventlist"
                                     arguments="{event: event, station: activeStationUid}"
                                     pageUid="{detailPageUid}"
                                     class="einsaetze__link">

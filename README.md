@@ -3,11 +3,27 @@
 Detaillierte Einsatzberichte für Feuerwehren und BOS. Die Extension stellt Frontend-Plugins für Einsatzlisten, Statistiken, ein Sidebar-Widget und einen RSS-Feed bereit.
 
 **Extension-Key:** `rescue_reports`  
-**TYPO3:** 11.5+  
+**Version:** 0.13.0 (Beta)  
+**TYPO3:** 11.5.x  
 **PHP:** 7.4 – 8.2  
 **Lizenz:** GPL-2.0-or-later
 
 ---
+
+## Update von 0.12.0
+
+Diese Ausgabe ist für TYPO3 11.5 vorgesehen. Die Reihe 1.x für TYPO3 12–14 verwendet denselben Extension-Key. Je Installation nur eine Variante verwenden.
+
+1. Dateien und Datenbank sichern und das Update zuerst in einer Testinstallation einspielen. Bei manueller Installation den alten Extension-Ordner vollständig ersetzen. Eigene Anpassungen vorher separat sichern.
+2. Alle TYPO3-Caches leeren. Das SQL-Schema bleibt unverändert.
+3. Den Wert von `plugin.tx_rescuereports_eventlist.persistence.storagePid` prüfen. Positive Seiten-IDs begrenzen auch Statistik, Suche und Einsatznummern. Bei 0 gibt es keine Einschränkung auf einen bestimmten Ordner.
+4. Eigene Fluid-Vorlagen mit den neuen Zeilen-Partials und den Kartenattributen `data-rr-list-map` und `data-rr-detail-map` abgleichen.
+5. Kompaktliste und klassische Liste mit Suche, Zeitraum und Ortswehr testen. „Alle Ortsfeuerwehren“ hebt eine Vorauswahl auf. Die Jahresübersicht zählt Beteiligungen pro Wehr, die Gesamtstatistik jeden Einsatz einmal.
+6. Bei deaktivierter Detailansicht Direktaufruf (HTTP 404), Kartenansicht und RSS prüfen. Für einen freigegebenen Einsatz Bildergalerie, Karte und Fahrzeugreihenfolge testen. Im Backend Textbaustein einfügen und einen bestehenden Bericht ohne Änderung des Slugs speichern.
+
+Die Bereinigung trennt Filter, Nummerierung, Statistik, Diagramme, Fahrzeuggruppen und Metadaten vom Controller und den Datenbankabfragen. Die Nummerierung erfolgt gesammelt je Ortswehr und Jahr. Nicht mehr referenzierte Icons, alte Editor-Skripte, ungenutzte Hilfsklassen und der alte pi1-Autoloader entfallen. Leaflet und Galerie werden bedarfsabhängig geladen.
+
+Die Berechnungen lassen sich mit `php Tests/Regression.php` ohne TYPO3 prüfen.
 
 ## Installation & Ersteinrichtung
 

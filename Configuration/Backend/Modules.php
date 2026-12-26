@@ -12,7 +12,7 @@ ExtensionUtility::registerModule(
     ],
     [
         'access' => 'admin',
-        'icon' => 'EXT:rescue_reports/Resources/Public/Icons/module-migration.svg',
+        'icon' => 'EXT:rescue_reports/Resources/Public/Icons/content.svg',
         'labels' => 'LLL:EXT:rescue_reports/Resources/Private/Language/locallang_mod.xlf',
     ]
 );

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 namespace Nkfire\RescueReports\UserFunctions;
+use PDO;
 
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -13,13 +14,7 @@ class FlexFormStationItems
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
             ->getQueryBuilderForTable('tx_rescuereports_domain_model_station');
 
-        $queryBuilder->getRestrictions()->removeAll();
-
-        $queryBuilder->expr()->eq(
-            'station.exclude_from_filter',
-            $queryBuilder->createNamedParameter(0, \PDO::PARAM_INT)
-        );
-
+        // A station hidden in the public dropdown may still be a fixed backend preset.
         $rows = $queryBuilder
             ->select(
                 'station.uid',
@@ -39,23 +34,23 @@ class FlexFormStationItems
             ->where(
                 $queryBuilder->expr()->eq(
                     'station.deleted',
-                    $queryBuilder->createNamedParameter(0, \PDO::PARAM_INT)
+                    $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)
                 ),
                 $queryBuilder->expr()->eq(
                     'station.hidden',
-                    $queryBuilder->createNamedParameter(0, \PDO::PARAM_INT)
+                    $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)
                 ),
                 $queryBuilder->expr()->eq(
                     'brigade.deleted',
-                    $queryBuilder->createNamedParameter(0, \PDO::PARAM_INT)
+                    $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)
                 ),
                 $queryBuilder->expr()->eq(
                     'brigade.hidden',
-                    $queryBuilder->createNamedParameter(0, \PDO::PARAM_INT)
+                    $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)
                 ),
                 $queryBuilder->expr()->eq(
                     'brigade.is_primary',
-                    $queryBuilder->createNamedParameter(1, \PDO::PARAM_INT)
+                    $queryBuilder->createNamedParameter(1, PDO::PARAM_INT)
                 )
             )
             ->orderBy('brigade.name', 'ASC')
@@ -65,7 +60,7 @@ class FlexFormStationItems
             ->fetchAllAssociative();
 
         foreach ($rows as $row) {
-            $label = $row['station.name'] ?? $row['name'] ?? '';
+            $label = $row['name'] ?? '';
             $brigadeName = $row['brigade_name'] ?? '';
 
             if ($brigadeName !== '') {
@@ -73,8 +68,8 @@ class FlexFormStationItems
             }
 
             $config['items'][] = [
-                $label,
-                (int)$row['uid'],
+                'label' => $label,
+                'value' => (int)$row['uid'],
             ];
         }
     }

@@ -1,5 +1,6 @@
 <f:layout name="Default" />
 <f:section name="main">
+<div class="rr-extension">
     <f:switch expression="{templateVariant}">
         <!-- =========================================================
              Bootstrap
@@ -168,7 +169,7 @@
                                     </p>
 
                                     <f:if condition="{event.latitude} && {event.longitude}">
-                                        <div id="rr-event-map"
+                                        <div data-rr-detail-map="1"
                                              data-lat="{event.latitude}"
                                              data-lon="{event.longitude}"
                                              data-title="{event.title}"
@@ -182,7 +183,7 @@
 
                                     <p class="mb-2">
                                         <strong>Einsatzende:</strong><br>
-                                        <f:format.date format="d.m.Y H:i">{event.end}</f:format.date> Uhr
+                                        <f:if condition="{event.end}"><f:then><f:format.date format="d.m.Y H:i">{event.end}</f:format.date> Uhr</f:then><f:else>–</f:else></f:if>
                                     </p>
 
                                     <p class="mb-0">
@@ -352,7 +353,7 @@
                                 </f:if>
                                 <p><b>Einsatzort:</b><br />{event.location}</p>
                                 <p><b>Einsatzbeginn:</b><br /><f:format.date format="d.m.Y H:i">{event.start}</f:format.date> Uhr</p>
-                                <p><b>Einsatzende:</b><br /><f:format.date format="d.m.Y H:i">{event.end}</f:format.date> Uhr</p>
+                                <p><b>Einsatzende:</b><br /><f:if condition="{event.end}"><f:then><f:format.date format="d.m.Y H:i">{event.end}</f:format.date> Uhr</f:then><f:else>–</f:else></f:if></p>
                                 <p><b>Einsatzdauer:</b><br>{event.duration}</p>
                             </div>
                         </div>
@@ -386,4 +387,5 @@
 
     </f:switch>
 
+</div>
 </f:section>

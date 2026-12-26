@@ -5,13 +5,13 @@
     <link>{f:uri.page(absolute: '1')}</link>
     <description>Aktuelle Einsatzberichte der Feuerwehr</description>
     <language>de</language>
-    <atom:link href="{f:uri.page(typeNum: 100, absolute: '1')}" rel="self" type="application/rss+xml" />
+    <atom:link href="{f:uri.page(pageType: 100, absolute: '1')}" rel="self" type="application/rss+xml" />
     <f:for each="{events}" as="event">
         <item>
             <title>{event.title}</title>
             <f:if condition="{detailPageUid}">
-                <link>{f:uri.action(action: 'show', arguments: {event: event}, pageUid: detailPageUid, absolute: '1')}</link>
-                <guid isPermaLink="true">{f:uri.action(action: 'show', arguments: {event: event}, pageUid: detailPageUid, absolute: '1')}</guid>
+                <link>{f:uri.action(action: 'show', pluginName: 'Eventlist', arguments: {event: event}, pageUid: detailPageUid, absolute: '1')}</link>
+                <guid isPermaLink="true">{f:uri.action(action: 'show', pluginName: 'Eventlist', arguments: {event: event}, pageUid: detailPageUid, absolute: '1')}</guid>
             </f:if>
             <f:if condition="!{detailPageUid}">
                 <guid isPermaLink="false">urn:rescuereports:event:{event.uid}</guid>

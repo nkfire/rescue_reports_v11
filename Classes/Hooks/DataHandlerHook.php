@@ -20,6 +20,11 @@ class DataHandlerHook
             $incomingFieldArray['keyword_escalation'] = 0;
         }
 
+        // Partial edits must not invalidate published URLs.
+        if ((int)$id > 0 || trim((string)($incomingFieldArray['slug'] ?? '')) !== '') {
+            return;
+        }
+
         $title = trim((string)($incomingFieldArray['title'] ?? ''));
         if ($title === '') {
             $title = 'einsatz';
@@ -34,7 +39,7 @@ class DataHandlerHook
         $slugParts = [];
 
         if ($start !== '') {
-            $timestamp = strtotime($start);
+            $timestamp = is_numeric($start) ? (int)$start : strtotime($start);
             if ($timestamp !== false) {
                 $slugParts[] = date('m', $timestamp);
                 $slugParts[] = date('d', $timestamp);
@@ -57,7 +62,6 @@ class DataHandlerHook
 
         $incomingFieldArray['slug_source'] = implode('/', $slugParts);
 
-        // nur wenn du automatische Neugenerierung willst
         $incomingFieldArray['slug'] = '';
     }
 

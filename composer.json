@@ -4,16 +4,17 @@
   "description": "Extbase-basierte Feuerwehr-Extension mit Einsatzverwaltung",
   "license": "GPL-2.0-or-later",
   "require": {
-    "typo3/cms-core": "^11.5 || ^12.4"
+    "typo3/cms-core": "11.5.*",
+    "php": ">=7.4 <8.3"
   },
   "autoload": {
-  "psr-4": {
-    "Nkfire\\RescueReports\\": "Classes/"
-  }
-},
+    "psr-4": {
+      "Nkfire\\RescueReports\\": "Classes/"
+    }
+  },
   "extra": {
     "typo3/cms": {
-      "extension-key": "rescue-reports"
+      "extension-key": "rescue_reports"
     }
   }
 }

@@ -12,42 +12,25 @@ class TypeItemsProcFunc
     public function filterDeprecatedTypes(array &$params): void
     {
         $currentTypeUids = $this->getCurrentlySelectedTypeUids($params);
+        $qb = GeneralUtility::makeInstance(ConnectionPool::class)
+            ->getQueryBuilderForTable('tx_rescuereports_domain_model_type');
+        $qb->getRestrictions()->removeAll();
+        $deprecated = $qb->select('uid')->from('tx_rescuereports_domain_model_type')
+            ->where('deprecated = 1', 'deleted = 0')
+            ->executeQuery()->fetchFirstColumn();
+        $deprecated = array_fill_keys(array_map('intval', $deprecated), true);
         $filteredItems = [];
-
         foreach ($params['items'] as $item) {
-            $typeUid = (int)($item[1] ?? 0);
-
-            // Leerer Eintrag bleibt erhalten
-            if ($typeUid === 0) {
-                $filteredItems[] = $item;
-                continue;
-            }
-
-            $typeRecord = $this->getTypeRecord($typeUid);
-
-            // Falls Datensatz nicht gelesen werden kann: lieber drinlassen
-            if (!$typeRecord) {
-                $filteredItems[] = $item;
-                continue;
-            }
-
-            $isDeprecated = (int)($typeRecord['deprecated'] ?? 0) === 1;
-
-            // Bereits beim Datensatz ausgewählte Einsatzarten immer anzeigen
-            if (in_array($typeUid, $currentTypeUids, true)) {
-                if ($isDeprecated) {
-                    $item[0] .= ' [veraltet]';
+            $uid = (int)($item['value'] ?? $item[1] ?? 0);
+            if (isset($deprecated[$uid])) {
+                if (!in_array($uid, $currentTypeUids, true)) {
+                    continue;
                 }
-                $filteredItems[] = $item;
-                continue;
+                $label = isset($item['label']) ? 'label' : 0;
+                $item[$label] .= ' [veraltet]';
             }
-
-            // Für neue Auswahl nur nicht-veraltete Typen anzeigen
-            if (!$isDeprecated) {
-                $filteredItems[] = $item;
-            }
+            $filteredItems[] = $item;
         }
-
         $params['items'] = $filteredItems;
     }
 
@@ -60,12 +43,15 @@ class TypeItemsProcFunc
             return [];
         }
 
+        $table = ($params['field'] ?? '') === 'keyword_escalation'
+            ? 'tx_rescuereports_event_keyword_escalation_mm'
+            : 'tx_rescuereports_event_type_mm';
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
-            ->getQueryBuilderForTable('tx_rescuereports_event_type_mm');
+            ->getQueryBuilderForTable($table);
 
         $rows = $queryBuilder
             ->select('uid_foreign')
-            ->from('tx_rescuereports_event_type_mm')
+            ->from($table)
             ->where(
                 $queryBuilder->expr()->eq(
                     'uid_local',
@@ -76,38 +62,5 @@ class TypeItemsProcFunc
             ->fetchFirstColumn();
 
         return array_map('intval', $rows ?: []);
-    }
-
-    protected function getTypeRecord(int $uid): ?array
-    {
-        if ($uid <= 0) {
-            return null;
-        }
-
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
-            ->getQueryBuilderForTable('tx_rescuereports_domain_model_type');
-
-        // Standard-Restrictions entfernen, damit auch versteckte /
-        // zeitgesteuerte Einträge gefunden werden können, wenn sie
-        // bereits an alten Einsätzen hängen
-        $queryBuilder->getRestrictions()->removeAll();
-
-        $record = $queryBuilder
-            ->select('uid', 'title', 'deprecated', 'hidden', 'starttime', 'endtime', 'deleted')
-            ->from('tx_rescuereports_domain_model_type')
-            ->where(
-                $queryBuilder->expr()->eq(
-                    'uid',
-                    $queryBuilder->createNamedParameter($uid, PDO::PARAM_INT)
-                ),
-                $queryBuilder->expr()->eq(
-                    'deleted',
-                    $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)
-                )
-            )
-            ->executeQuery()
-            ->fetchAssociative();
-
-        return $record ?: null;
     }
 }

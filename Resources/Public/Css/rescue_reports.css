@@ -45,16 +45,16 @@
     color: white !important;
 }
 
-.btn-primary {
+.rr-extension .btn-primary {
     color: white !important;
 }
 
-ul.no-bullet li {
+.rr-extension ul.no-bullet li {
     background: none;
     margin: 0;
 }
 
-.card-group-element-item .card:hover {
+.rr-extension .card-group-element-item .card:hover {
     background-color: #f5f8fc;
 }
 
@@ -64,32 +64,32 @@ ul.no-bullet li {
 
 /* Bild für sanften Zoom vorbereiten */
 .card .card-img-top picture,
-.card-group-element-item .card .card-img-top img {
+.rr-extension .card-group-element-item .card .card-img-top img {
     display: block;
     width: 100%;
     height: auto;
 }
 
-.card-group-element-item .card .card-img-top img {
+.rr-extension .card-group-element-item .card .card-img-top img {
     transform-origin: center center;
     transition: transform .5s ease, filter .5s ease;
     will-change: transform;
 }
 
 /* Hover/Fokus: Bild leicht einzoomen + minimal abdunkeln */
-.card-group-element-item .card:hover .card-img-top img,
-.card-group-element-item .card:focus-within .card-img-top img {
+.rr-extension .card-group-element-item .card:hover .card-img-top img,
+.rr-extension .card-group-element-item .card:focus-within .card-img-top img {
     transform: scale(1.06);
     filter: brightness(.96);
 }
 
 /* Optional: Card beim Hover leicht anheben */
-.card-group-element-item .card {
+.rr-extension .card-group-element-item .card {
     transition: box-shadow .3s ease, transform .3s ease;
 }
 
-.card-group-element-item .card:hover,
-.card-group-element-item .card:focus-within {
+.rr-extension .card-group-element-item .card:hover,
+.rr-extension .card-group-element-item .card:focus-within {
     box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
     transform: translateY(-2px);
 }

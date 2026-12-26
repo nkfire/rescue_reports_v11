@@ -28,16 +28,6 @@ config.pageTitleProviders.rescueReports {
     before = record
 }
 
-# Leaflet.js (OpenStreetMap-Karte)
-page.includeCSS.leaflet = EXT:rescue_reports/Resources/Public/Vendor/leaflet/leaflet.css
-page.includeCSS.leaflet.disableCompression = 1
-page.includeCSS.leaflet.excludeFromConcatenation = 1
-page.includeJSFooter.leaflet = EXT:rescue_reports/Resources/Public/Vendor/leaflet/leaflet.js
-page.includeJSFooter.leaflet.disableCompression = 1
-page.includeJSFooter.leaflet.excludeFromConcatenation = 1
-page.includeJSFooter.rescueReportsMap = EXT:rescue_reports/Resources/Public/Js/map.js
-page.includeJSFooter.rescueReportsMap.excludeFromConcatenation = 1
-page.includeJSFooter.rescueReportsEventShow = EXT:rescue_reports/Resources/Public/Js/event-show.js
 page.includeJSFooter.rescueReportsList = EXT:rescue_reports/Resources/Public/Js/list.js
 
 # Plugin rendering definitions
@@ -132,7 +122,7 @@ rescueReportsRss {
         table = tt_content
         select {
             orderBy = sorting
-            where = colPos = 0
+            where = colPos = 0 AND list_type = 'rescuereports_rss'
         }
     }
 }

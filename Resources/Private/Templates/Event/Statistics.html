@@ -1,6 +1,7 @@
 <f:layout name="Default" />
 
 <f:section name="main">
+<div class="rr-extension">
 <div class="rescue-statistics">
 
     <f:if condition="{stations} && {showStationFilter}">
@@ -9,7 +10,7 @@
             <f:form.select
                 id="statistics-station"
                 name="station"
-                options="{stations}"
+                options="{stations}" prependOptionLabel="Alle Ortsfeuerwehren" prependOptionValue="0"
                 optionValueField="uid"
                 optionLabelField="name"
                 value="{activeStationUid}"
@@ -138,4 +139,5 @@
 
 </div>
 
+</div>
 </f:section>

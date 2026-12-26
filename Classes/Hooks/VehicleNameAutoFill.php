@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 namespace Nkfire\RescueReports\Hooks;
 
 use TYPO3\CMS\Core\DataHandling\DataHandler;
@@ -7,29 +9,56 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 
 class VehicleNameAutoFill
 {
-    public function processDatamap_afterDatabaseOperations($status, $table, $id, array &$fieldArray, DataHandler $pObj): void
-    {
-        if ($table === 'tx_rescuereports_domain_model_vehicle' && $status === 'new') {
-            $realUid = $pObj->substNEWwithIDs[$id] ?? 0;
-            if (!empty($fieldArray['car']) && $realUid > 0) {
-                $connection = GeneralUtility::makeInstance(ConnectionPool::class)
-                    ->getConnectionForTable('tx_rescuereports_domain_model_car');
-                $carRow = $connection->select(
-                    ['name'],
-                    'tx_rescuereports_domain_model_car',
-                    ['uid' => (int)$fieldArray['car']]
-                )->fetchAssociative();
-
-                if (!empty($carRow['name'])) {
-                    GeneralUtility::makeInstance(ConnectionPool::class)
-                        ->getConnectionForTable('tx_rescuereports_domain_model_vehicle')
-                        ->update(
-                            'tx_rescuereports_domain_model_vehicle',
-                            ['name' => $carRow['name']],
-                            ['uid' => $realUid]
-                        );
-                }
-            }
+    /**
+     * Hook called after database operations
+     * Auto-fills the vehicle name field when a car type is selected
+     */
+    public function processDatamap_afterDatabaseOperations(
+        string $status,
+        string $table,
+        $id,
+        array &$fieldArray,
+        DataHandler $pObj
+    ): void {
+        // Only handle vehicle records
+        if ($table !== 'tx_rescuereports_domain_model_vehicle') {
+            return;
         }
+
+        $carUid = (int)($fieldArray['car'] ?? 0);
+        $realUid = (int)($status === 'new' ? ($pObj->substNEWwithIDs[$id] ?? 0) : $id);
+        if ($realUid <= 0 || trim((string)($fieldArray['name'] ?? '')) !== '') {
+            return;
+        }
+        if ($carUid <= 0) {
+            return;
+        }
+
+        // Get car name from car record
+        $carConnection = GeneralUtility::makeInstance(ConnectionPool::class)
+            ->getConnectionForTable('tx_rescuereports_domain_model_car');
+
+        $carRow = $carConnection->select(
+            ['name'],
+            'tx_rescuereports_domain_model_car',
+            ['uid' => $carUid]
+        )->fetchAssociative();
+
+        if (!$carRow || empty($carRow['name'])) {
+            return;
+        }
+
+        // Update vehicle name and timestamp
+        $vehicleConnection = GeneralUtility::makeInstance(ConnectionPool::class)
+            ->getConnectionForTable('tx_rescuereports_domain_model_vehicle');
+
+        $vehicleConnection->update(
+            'tx_rescuereports_domain_model_vehicle',
+            [
+                'name' => $carRow['name'],
+                'tstamp' => time(),
+            ],
+            ['uid' => $realUid, 'name' => '']
+        );
     }
 }

@@ -9,7 +9,7 @@ class StationRepository extends Repository
     public function findPrimaryBrigadeStations()
     {
         $query = $this->createQuery();
-        $query->getQuerySettings()->setRespectStoragePage(false);
+        $query->getQuerySettings()->setRespectStoragePage((bool)array_filter($query->getQuerySettings()->getStoragePageIds()));
 
         $query->matching(
             $query->logicalAnd(
