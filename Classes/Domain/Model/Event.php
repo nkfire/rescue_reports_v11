@@ -28,24 +28,30 @@ class Event extends AbstractEntity
      */
     protected ObjectStorage $stations;
 
-    /** @var ObjectStorage<FileReference> */
+    /** @var \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\TYPO3\CMS\Extbase\Domain\Model\FileReference> */
     protected ObjectStorage $images;
 
-    /** @var ObjectStorage<Type> */
+    /** @var \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Nkfire\RescueReports\Domain\Model\Type> */
     protected ObjectStorage $types;
 
-    /** @var ObjectStorage<Type> */
+    /** @var \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Nkfire\RescueReports\Domain\Model\Type> */
     protected ObjectStorage $keywordEscalation;
 
     protected bool $enableKeywordEscalation = false;
 
     public function __construct()
     {
-        $this->vehicles = new ObjectStorage();
-        $this->stations = new ObjectStorage();
-        $this->images = new ObjectStorage();
-        $this->types = new ObjectStorage();
-        $this->keywordEscalation = new ObjectStorage();
+        $this->initializeObject();
+    }
+
+    /** Extbase can reconstitute an event without invoking its constructor. */
+    public function initializeObject(): void
+    {
+        $this->keywordEscalation ??= new ObjectStorage();
+        $this->types ??= new ObjectStorage();
+        $this->vehicles ??= new ObjectStorage();
+        $this->stations ??= new ObjectStorage();
+        $this->images ??= new ObjectStorage();
     }
 
     public function getTitle(): string
@@ -144,7 +150,7 @@ class Event extends AbstractEntity
     /** @return ObjectStorage<Vehicle> */
     public function getVehicles(): ObjectStorage
     {
-        return $this->vehicles;
+        return $this->vehicles ??= new ObjectStorage();
     }
 
     public function setVehicles(ObjectStorage $vehicles): void
@@ -154,12 +160,12 @@ class Event extends AbstractEntity
 
     public function addVehicle(Vehicle $vehicle): void
     {
-        $this->vehicles->attach($vehicle);
+        $this->getVehicles()->attach($vehicle);
     }
 
     public function removeVehicle(Vehicle $vehicle): void
     {
-        $this->vehicles->detach($vehicle);
+        $this->getVehicles()->detach($vehicle);
     }
 
     /**
@@ -167,7 +173,7 @@ class Event extends AbstractEntity
      */
     public function getStations(): ObjectStorage
     {
-        return $this->stations;
+        return $this->stations ??= new ObjectStorage();
     }
 
     public function setStations(ObjectStorage $stations): void
@@ -177,18 +183,18 @@ class Event extends AbstractEntity
 
     public function addStation(Station $station): void
     {
-        $this->stations->attach($station);
+        $this->getStations()->attach($station);
     }
 
     public function removeStation(Station $station): void
     {
-        $this->stations->detach($station);
+        $this->getStations()->detach($station);
     }
 
     /** @return ObjectStorage<FileReference> */
     public function getImages(): ObjectStorage
     {
-        return $this->images;
+        return $this->images ??= new ObjectStorage();
     }
 
     public function setImages(ObjectStorage $images): void
@@ -198,18 +204,18 @@ class Event extends AbstractEntity
 
     public function addImage(FileReference $image): void
     {
-        $this->images->attach($image);
+        $this->getImages()->attach($image);
     }
 
     public function removeImage(FileReference $image): void
     {
-        $this->images->detach($image);
+        $this->getImages()->detach($image);
     }
 
     /** @return ObjectStorage<Type> */
     public function getTypes(): ObjectStorage
     {
-        return $this->types;
+        return $this->types ??= new ObjectStorage();
     }
 
     public function setTypes(ObjectStorage $types): void
@@ -219,12 +225,12 @@ class Event extends AbstractEntity
 
     public function addType(Type $type): void
     {
-        $this->types->attach($type);
+        $this->getTypes()->attach($type);
     }
 
     public function removeType(Type $type): void
     {
-        $this->types->detach($type);
+        $this->getTypes()->detach($type);
     }
 
     public function getDuration(): string
@@ -271,7 +277,7 @@ class Event extends AbstractEntity
     /** @return ObjectStorage<Type> */
     public function getKeywordEscalation(): ObjectStorage
     {
-        return $this->keywordEscalation;
+        return $this->keywordEscalation ??= new ObjectStorage();
     }
 
     public function setKeywordEscalation(ObjectStorage $keywordEscalation): void
@@ -281,12 +287,12 @@ class Event extends AbstractEntity
 
     public function addKeywordEscalation(Type $type): void
     {
-        $this->keywordEscalation->attach($type);
+        $this->getKeywordEscalation()->attach($type);
     }
 
     public function removeKeywordEscalation(Type $type): void
     {
-        $this->keywordEscalation->detach($type);
+        $this->getKeywordEscalation()->detach($type);
     }
 
     public function getEnableKeywordEscalation(): bool

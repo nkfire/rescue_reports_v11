@@ -3,12 +3,16 @@
 Detaillierte Einsatzberichte für Feuerwehren und BOS. Die Extension stellt Frontend-Plugins für Einsatzlisten, Statistiken, ein Sidebar-Widget und einen RSS-Feed bereit.
 
 **Extension-Key:** `rescue_reports`  
-**Version:** 0.13.0 (Beta)  
+**Version:** 0.13.1 (Beta)  
 **TYPO3:** 11.5.x  
 **PHP:** 7.4 – 8.2  
 **Lizenz:** GPL-2.0-or-later
 
 ---
+
+## Hotfix 0.13.1
+
+Das Einsatzmodell initialisiert fehlende Relationen auch bei der Wiederherstellung ohne Konstruktor. Geladene Zuordnungen bleiben erhalten. Nach dem Update alle TYPO3-Caches einschließlich der Extbase-Reflection leeren. Je einen Einsatz mit und ohne Stichworterhöhung in Detailansicht, Kompaktliste und Karten prüfen.
 
 ## Update von 0.12.0
 
